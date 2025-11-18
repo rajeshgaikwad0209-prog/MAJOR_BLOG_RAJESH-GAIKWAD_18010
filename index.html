@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Networking Fundamentals: Devices, OSI Model, and IP Addressing </title>
+
+<!-- Font (web-safe fallback included) -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#eef6ff;
+    --card:#ffffff;
+    --accent:#0b66d6;
+    --accent-2:#06a6ff;
+    --muted:#2e4a66;
+    --dark:#042f51;
+    --glow: 0 6px 28px rgba(11,102,214,0.12);
+    --radius:14px;
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Inter", "Segoe UI", Roboto, Arial, sans-serif;
+    background:linear-gradient(135deg,#f7fbff 0%, #eef6ff 100%);
+    color:var(--muted);
+    -webkit-font-smoothing:antialiased;
+    scroll-behavior:smooth;
+  }
+
+  /* NAV */
+  nav{
+    position:sticky; top:0; z-index:999;
+    display:flex; gap:12px; justify-content:center; flex-wrap:wrap;
+    padding:12px 14px;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    box-shadow:0 3px 12px rgba(3,37,76,0.08);
+  }
+  nav a{
+    color:white; text-decoration:none; font-weight:600; padding:8px 12px;
+    border-radius:10px; transition:transform .12s ease, background .12s ease;
+  }
+  nav a:hover{ transform:translateY(-3px); background:rgba(255,255,255,0.08); }
+
+  /* HEADER */
+  header{
+    text-align:center; padding:46px 16px 28px; background:linear-gradient(180deg,#e8f6ff00,#e6f1ff);
+    border-bottom:4px solid rgba(11,102,214,0.06);
+  }
+  header h1{ margin:0; font-size:clamp(26px,4.6vw,40px); color:var(--accent); font-weight:800; letter-spacing:-0.4px; }
+  header p{ margin-top:10px; color:var(--muted); font-weight:600; }
+
+  main{ max-width:1100px; margin:28px auto; padding:0 18px 80px; }
+
+  /* SECTION CARD */
+  .section{
+    background:var(--card); border-radius:var(--radius); padding:24px 26px;
+    margin:22px 0; box-shadow:var(--glow);
+    opacity:0; transform:translateY(26px) scale(.995);
+    animation:cardIn .64s forwards;
+  }
+  .section[data-delay="1"]{ animation-delay:.06s }
+  .section[data-delay="2"]{ animation-delay:.12s }
+  .section[data-delay="3"]{ animation-delay:.18s }
+  .section[data-delay="4"]{ animation-delay:.24s }
+  .section[data-delay="5"]{ animation-delay:.30s }
+  .section[data-delay="6"]{ animation-delay:.36s }
+
+  @keyframes cardIn{
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+
+  h2{
+    margin:0 0 12px 0; color:var(--accent); font-size:clamp(20px,3.6vw,26px);
+    border-left:6px solid rgba(11,102,214,0.12); padding-left:12px;
+  }
+  h3{ color:var(--dark); margin-top:18px; margin-bottom:8px; font-size:18px; }
+
+  .lead{ color:#375a78; font-size:15px; margin-bottom:12px; }
+
+  /* grid */
+  .grid{ display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
+
+  /* device cards */
+  .device-row{ display:flex; gap:14px; flex-wrap:wrap; margin-top:12px; }
+  .device{
+    display:flex; gap:12px; align-items:center; background:linear-gradient(180deg,#fbfeff,#ffffff);
+    padding:12px; border-radius:10px; box-shadow:0 6px 18px rgba(3,37,76,0.04); width:260px;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .device:hover{ transform:translateY(-6px); box-shadow:0 14px 36px rgba(3,37,76,0.12); }
+  .device svg{ width:52px; height:52px; flex-shrink:0; border-radius:8px; }
+
+  /* table styles */
+  table{ width:100%; border-collapse:separate; border-spacing:0; margin-top:12px; border-radius:10px; overflow:hidden; box-shadow:0 6px 24px rgba(3,37,76,0.04); }
+  th, td{ padding:14px; text-align:left; border-bottom:1px solid rgba(11,102,214,0.06); transition:background .18s ease, transform .18s ease; }
+  th{ background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:white; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.6px; }
+  tr:hover td{ background:linear-gradient(90deg, rgba(11,102,214,0.03), rgba(6,166,255,0.03)); transform:translateY(-1px); }
+
+  /* code blocks */
+  pre{ background:var(--dark); color:#92ffd7; padding:16px; border-radius:10px; overflow:auto; font-family:monospace; font-size:13px; border-left:6px solid #00ff9d; }
+
+  /* diagram box */
+  .figure{ text-align:center; margin-top:12px; }
+  .figure svg{ max-width:100%; height:auto; border-radius:10px; }
+
+  /* callout */
+  .callout{ background:linear-gradient(90deg, rgba(11,102,214,0.04), rgba(6,166,255,0.02)); border-left:6px solid var(--accent); padding:12px 14px; border-radius:8px; color:#23455e; margin-top:12px; }
+
+  /* subtle animations */
+  h2 span.underline{
+    display:inline-block;
+    position:relative;
+  }
+  h2 span.underline::after{
+    content:"";
+    position:absolute; left:0; bottom:-8px; height:6px; width:100%;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    border-radius:6px; transform:scaleX(0); transform-origin:left; transition:transform .45s ease;
+  }
+  .section:hover h2 span.underline::after{ transform:scaleX(1); }
+
+  /* small screens */
+  @media (max-width:640px){
+    nav{ gap:8px; padding:8px; }
+    .device{ width:100%; }
+    pre{ font-size:12px; }
+  }
+
+  footer{ text-align:center; padding:18px; color:white; background:linear-gradient(90deg,var(--accent),var(--accent-2)); border-radius:10px; margin:22px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#intro">Introduction</a>
+  <a href="#osi">OSI Model</a>
+  <a href="#devices">Devices</a>
+  <a href="#ipv4">IPv4 Deep Dive</a>
+  <a href="#ipv6">IPv6</a>
+  <a href="#comparison">Comparison</a>
+  <a href="#conclusion">Conclusion</a>
+  <a href="#ref">References</a>
+</nav>
+
+<header>
+  <h1>Networking Fundamentals: Devices, OSI Model & IP Addressing</h1>
+  <p>prepared by <strong>Rajesh Gaikwad</strong></p>
+</header>
+
+<main>
+
+  <!-- INTRO -->
+  <section id="intro" class="section" data-delay="1">
+    <h2><span class="underline">Introduction — Why networking matters</span></h2>
+    <p class="lead">
+      Modern digital systems rely on networks to exchange information reliably and securely. This report expands the standard practical by offering additional theory, step-by-step subnetting examples, device use-cases, and approachable animations and diagrams to help second-year IT students understand real-world networking.
+    </p>
+
+    <div class="grid">
+      <div>
+        <h3>Practical goals</h3>
+        <ul>
+          <li>Identify and explain common networking devices (hub, switch, router, firewall).</li>
+          <li>Understand the OSI model and where devices operate.</li>
+          <li>Perform IPv4 subnetting with examples and practice calculations.</li>
+          <li>Compare IPv4 and IPv6 and discuss migration considerations.</li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>How to use this report</h3>
+        <p>Read progressively from OSI layers → devices → addressing. Use the diagram section when wiring a lab. Try the sample subnetting problems and validate using ping/traceroute in Packet Tracer or a lab environment.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- OSI -->
+  <section id="osi" class="section" data-delay="2">
+    <h2><span class="underline">OSI Reference Model – Practical view</span></h2>
+    <p class="lead">The OSI model splits network functions into seven layers. Below we expand each layer with a real-life example and a memory tip to help recall the functions.</p>
+
+    <!-- SVG: OSI Stack -->
+    <div class="figure" aria-hidden="true">
+      <svg viewBox="0 0 400 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OSI model diagram">
+        <style>
+          .layer{font:14px/1.2 'Inter',sans-serif; fill:#063b6e}
+          .box{stroke:#0b66d6; stroke-width:2; fill:#f7fbff; rx:8}
+        </style>
+        <!-- Stack boxes -->
+        <rect x="80" y="16" width="240" height="48" class="box"/>
+        <text x="200" y="46" text-anchor="middle" class="layer" font-weight="700">7 • Application — Data (HTTP, FTP, DNS)</text>
+
+        <rect x="80" y="74" width="240" height="44" class="box"/>
+        <text x="200" y="102" text-anchor="middle" class="layer">6 • Presentation — Encryption, format (TLS, JPEG)</text>
+
+        <rect x="80" y="118" width="240" height="44" class="box"/>
+        <text x="200" y="144" text-anchor="middle" class="layer">5 • Session — Dialog control (sessions)</text>
+
+        <rect x="80" y="162" width="240" height="44" class="box"/>
+        <text x="200" y="190" text-anchor="middle" class="layer">4 • Transport — TCP/UDP (segments/datagrams)</text>
+
+        <rect x="80" y="206" width="240" height="44" class="box"/>
+        <text x="200" y="234" text-anchor="middle" class="layer">3 • Network — IP routing (packets)</text>
+
+        <rect x="80" y="250" width="240" height="44" class="box"/>
+        <text x="200" y="278" text-anchor="middle" class="layer">2 • Data Link — MAC/frames (switches)</text>
+
+        <rect x="80" y="294" width="240" height="44" class="box"/>
+        <text x="200" y="322" text-anchor="middle" class="layer">1 • Physical — Bits, cables, signalling</text>
+      </svg>
+    </div>
+
+    <h3>Quick examples per layer</h3>
+    <ul>
+      <li><strong>Layer 7 (Application):</strong> A web browser using HTTP to fetch a webpage.</li>
+      <li><strong>Layer 4 (Transport):</strong> TCP ensures reliable delivery (retransmits lost segments).</li>
+      <li><strong>Layer 3 (Network):</strong> Routers forward packets based on IP addresses.</li>
+      <li><strong>Layer 2 (Data Link):</strong> Switches forward frames using MAC addresses; VLANs segment traffic here.</li>
+    </ul>
+
+    <h3>Memory trick</h3>
+    <p>Mnemonics help: <em>"All People Seem To Need Data Processing"</em> (A P S T N D P) — Application down to Physical.</p>
+
+  </section>
+
+  <!-- DEVICES -->
+  <section id="devices" class="section" data-delay="3">
+    <h2><span class="underline">Networking Devices — Roles, Pros & Cons</span></h2>
+
+    <p class="lead">Devices live at different OSI layers and affect domains (broadcast/collision). Understanding their tradeoffs helps design a lab network.</p>
+
+    <div class="device-row" role="list">
+      <!-- Router -->
+      <div class="device" role="listitem">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="18" width="52" height="28" rx="4" fill="#0b66d6"/><circle cx="16" cy="32" r="4" fill="#fff"/><circle cx="32" cy="32" r="4" fill="#fff"/><circle cx="48" cy="32" r="4" fill="#fff"/></svg>
+        <div>
+          <strong>Router (Layer 3)</strong>
+          <div style="font-size:13px;color:#486b86">Connects networks, performs NAT, routing & ACLs.</div>
+        </div>
+      </div>
+
+      <!-- Switch -->
+      <div class="device" role="listitem">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="18" width="52" height="18" rx="3" fill="#06a6ff"/><rect x="12" y="24" width="4" height="6" fill="#fff"/><rect x="22" y="24" width="4" height="6" fill="#fff"/><rect x="32" y="24" width="4" height="6" fill="#fff"/><rect x="42" y="24" width="4" height="6" fill="#fff"/></svg>
+        <div>
+          <strong>Switch (Layer 2)</strong>
+          <div style="font-size:13px;color:#486b86">MAC learning, reduces collisions, supports VLANs.</div>
+        </div>
+      </div>
+
+      <!-- Firewall -->
+      <div class="device" role="listitem">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><path d="M10 44s6-6 14-6 14 6 14 6V18H10v26z" fill="#ff8a65"/><rect x="10" y="18" width="40" height="4" fill="#bf360c"/></svg>
+        <div>
+          <strong>Firewall</strong>
+          <div style="font-size:13px;color:#486b86">Policy enforcement, packet/flow inspection, perimeter defense.</div>
+        </div>
+      </div>
+
+      <!-- Access Point -->
+      <div class="device" role="listitem">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="22" r="10" fill="#9be2ff"/><path d="M10 46h44v6H10z" fill="#bfe9ff"/></svg>
+        <div>
+          <strong>Access Point (Wireless)</strong>
+          <div style="font-size:13px;color:#486b86">Provides Wi-Fi access & bridges wireless clients to wired LAN.</div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:14px">Device comparison (quick)</h3>
+    <table aria-label="Device comparison table">
+      <thead><tr><th>Device</th><th>OSI Layer</th><th>Primary Function</th><th>Typical Use</th></tr></thead>
+      <tbody>
+        <tr><td>Hub</td><td>1</td><td>Regenerate/broadcast bits</td><td>Legacy labs, rare</td></tr>
+        <tr><td>Switch</td><td>2</td><td>Frame forwarding (MAC)</td><td>LAN segmentation</td></tr>
+        <tr><td>Router</td><td>3</td><td>Packet routing (IP)</td><td>Connect networks, internet access</td></tr>
+        <tr><td>Firewall</td><td>3/4/7</td><td>Traffic filtering and DPI</td><td>Security perimeter</td></tr>
+        <tr><td>AP</td><td>2 (wireless)</td><td>Wireless connectivity</td><td>Client mobility</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Design tip:</strong> For a lab, use a router for gateway + a managed switch with VLAN support + at least one AP for Wi-Fi testing.
+    </div>
+
+  </section>
+
+  <!-- IPV4 DEEP DIVE -->
+  <section id="ipv4" class="section" data-delay="4">
+    <h2><span class="underline">IPv4 — Subnetting, NAT & Practical Calculations</span></h2>
+    <p class="lead">IPv4 remains pervasive. This section expands subnetting examples and demonstrates binary conversions and NAT basics used in labs.</p>
+
+    <h3>Binary to Decimal — quick conversion</h3>
+    <pre>
+Binary octet: 11000000 -> Decimal:
+128 + 64 + 0 + 0 + 0 + 0 + 0 + 0 = 192
+Hence 11000000 = 192 (example for 192.0.0.0)
+    </pre>
+
+    <h3>Subnetting Worked Example — /24 split into /26</h3>
+    <pre class="diagram">
+Network: 192.168.1.0/24
+Goal: 4 equal subnets -> borrow 2 bits -> /26 (255.255.255.192)
+
+Subnets:
+192.168.1.0   (hosts .1 - .62)   broadcast .63
+192.168.1.64  (hosts .65 - .126)  broadcast .127
+192.168.1.128 (hosts .129 - .190) broadcast .191
+192.168.1.192 (hosts .193 - .254) broadcast .255
+    </pre>
+
+    <h3>Network Address Translation (NAT) — short</h3>
+    <p>NAT maps internal private addresses to a public IP. In labs, configure your router to NAT private LAN addresses (e.g., 192.168.0.0/24) to a single public IP provided by ISP or a simulated WAN in Packet Tracer.</p>
+
+    <h3>Practice Exercise</h3>
+    <ul>
+      <li>Split 10.0.0.0/8 into 256 /16 subnets — how many hosts per /16? (Answer: 65,534 usable hosts)</li>
+      <li>Given 172.16.0.0/20, calculate number of subnets when split to /24.</li>
+    </ul>
+
+  </section>
+
+  <!-- IPV6 -->
+  <section id="ipv6" class="section" data-delay="5">
+    <h2><span class="underline">IPv6 — Overview & Advantages</span></h2>
+    <p class="lead">IPv6 solves IPv4 address exhaustion and provides features simplifying autoconfiguration and routing. Labs often include IPv6 fundamentals for modern network assignments.</p>
+
+    <h3>IPv6 address anatomy</h3>
+    <p>An IPv6 address is 128 bits expressed in hex groups, e.g. <code>2001:0db8:85a3:0000:0000:8a2e:0370:7334</code>. Zero compression shortens addresses (e.g. <code>2001:db8::8a2e:370:7334</code>).</p>
+
+    <h3>Important features</h3>
+    <ul>
+      <li>Larger address space (2^128)</li>
+      <li>Stateless address autoconfiguration (SLAAC)</li>
+      <li>Built-in IPsec support (optional)</li>
+      <li>Better multicast and anycast support</li>
+    </ul>
+
+    <h3>Migration tips</h3>
+    <p>Many networks use dual-stack (IPv4 + IPv6). Practice setting up dual-stack in simulation labs to understand transition behaviors and compatibility issues.</p>
+  </section>
+
+  <!-- COMPARISON -->
+  <section id="comparison" class="section" data-delay="6">
+    <h2><span class="underline">Comparison, Performance & Best Practices</span></h2>
+
+    <h3>Layer & Device roles — at a glance</h3>
+    <table aria-label="layer-device table">
+      <thead><tr><th>Layer</th><th>Device Example</th><th>Primary Data Unit</th><th>Lab Tip</th></tr></thead>
+      <tbody>
+        <tr><td>1 — Physical</td><td>Hub, Cable</td><td>Bits</td><td>Measure signal with cable tester</td></tr>
+        <tr><td>2 — Data Link</td><td>Switch</td><td>Frame</td><td>Configure VLANs to separate traffic</td></tr>
+        <tr><td>3 — Network</td><td>Router</td><td>Packet</td><td>Set static routes for small labs</td></tr>
+        <tr><td>4 — Transport</td><td>N/A (OS)</td><td>Segment</td><td>Compare TCP vs UDP with streaming tests</td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="margin-top:12px">Best Practices for Labs</h3>
+    <ul>
+      <li>Label cables and ports; document IP addressing and VLAN IDs.</li>
+      <li>Start with static addressing for core devices, then enable DHCP for clients.</li>
+      <li>Use ping and traceroute to verify connectivity and path.</li>
+      <li>Simulate failures (disconnect cable, wrong mask) to learn troubleshooting.</li>
+    </ul>
+
+    <div class="callout">
+      <strong>Performance note:</strong> For high throughput, use full-duplex switched links and avoid hubs. VLANs and QoS help prioritize real-time traffic like VoIP in lab scenarios.
+    </div>
+
+  </section>
+
+  <!-- CONCLUSION -->
+  <section id="conclusion" class="section" data-delay="7">
+    <h2><span class="underline">Conclusion & Student Summary</span></h2>
+    <p class="lead">This extended practical gives you both conceptual depth and practical steps to implement, test, and troubleshoot basic networks. Practice building small topologies in Packet Tracer or GNS3 and verify addressing and routing using command-line tools.</p>
+
+    <h3>Checklist before submission</h3>
+    <ul>
+      <li>Include topology diagram with labeled addresses.</li>
+      <li>Show subnet calculations and at least one worked example.</li>
+      <li>Document commands used (router config, show ip route, ping, traceroute).</li>
+      <li>Add screenshots of successful pings/traceroutes or Packet Tracer simulations.</li>
+    </ul>
+
+    <h3>Quick revision points</h3>
+    <ol>
+      <li>Switches operate at Layer 2 — they forward by MAC.</li>
+      <li>Routers operate at Layer 3 — they forward by IP and maintain routing tables.</li>
+      <li>Subnetting is CIDR-based — practice converting between /prefix and masks.</li>
+    </ol>
+
+  </section>
+
+  <!-- REFERENCES -->
+  <section id="ref" class="section" data-delay="8">
+    <h2><span class="underline">References & Further Reading</span></h2>
+    <p class="lead">Recommended textbooks and online resources to explore topics further.</p>
+    <ul>
+      <li><strong>Andrew S. Tanenbaum</strong> — Computer Networks (for fundamentals)</li>
+      <li><strong>Behrouz A. Forouzan</strong> — Data Communications & Networking (for practical examples)</li>
+      <li><a href="https://www.cisco.com" target="_blank" rel="noopener">Cisco Networking Academy</a> — labs and documentation</li>
+      <li>RFC 791 — Internet Protocol (IPv4)</li>
+      <li>RFC 8200 — Internet Protocol, Version 6 (IPv6)</li>
+    </ul>
+
+    <p style="margin-top:12px">Prepared by <strong>Rajesh Gaikwad</strong></p>
+  </section>
+
+</main>
+
+<footer>
+  © 2025 • Networking Fundamentals — Rajesh Gaikwad
+</footer>
+
+</body>
+</html>
